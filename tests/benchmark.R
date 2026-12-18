@@ -1,4 +1,4 @@
-# Run from the repository root, e.g. Rscript tests/benchmark.R 100000 600
+# Run from the repository root, e.g. Rscript tests/benchmark.R 100000 600 100000
 for(f in list.files("R",pattern="\\.R$",full.names=TRUE,recursive=TRUE)) source(f)
 args <- as.integer(commandArgs(TRUE))
 n <- args[1]
@@ -13,5 +13,5 @@ print(system.time(d <- prepare(text)))
 print(system.time(a <- assembly(d)))
 print(a)
 print(object.size(d),units="MiB")
-print(system.time(s <- scan_dataset(head(d,1000),coding_options(min_aa=10),"AAUAAA")))
+print(system.time(s <- scan_dataset(head(d,if(length(args)>2) args[3] else 1000),coding_options(min_aa=10),"AAUAAA")))
 print(scan_summary(s))

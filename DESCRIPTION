@@ -1,0 +1,13 @@
+Package: NucleoConvert
+Type: Shiny
+Title: RNA Sequence Intelligence
+Version: 2.0.0.9000
+Authors@R: person("Nihal", "Habib", role = c("aut", "cre"), email = "nhabib@um6ss.ma")
+Description: Local RNA and transcriptome characterization using R and Shiny.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.2.1)
+Imports: shiny (>= 1.8.0), bslib (>= 0.6.0), ggplot2 (>= 3.4.0), DT, Biostrings,
+    stringi, digest, jsonlite, zip, htmltools, grid
+Suggests: svglite, ragg, testthat (>= 3.0.0), withr, BiocManager
+URL: https://github.com/NihalHB/NuceleoConvert

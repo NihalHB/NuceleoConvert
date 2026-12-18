@@ -1,0 +1,5 @@
+root <- normalizePath("../..")
+library(shiny)
+library(ggplot2)
+for(f in list.files(file.path(root,"R"),pattern="\\.R$",full.names=TRUE,recursive=TRUE)) source(f,local=TRUE)
+fixture <- function() add_set(new_state(),input_set(">one test\nAUGAUGCCCUAAAUGGCUUAGAAAAAAAA\n>two\nGGGAAACCC","demo","d.fa"))

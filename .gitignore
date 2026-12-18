@@ -1,0 +1,10 @@
+.Rhistory
+.RData
+.Rproj.user/
+.DS_Store
+.Renviron
+.Rprofile
+Rplots.pdf
+*.json.gz
+renv/library/
+renv/staging/
