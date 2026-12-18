@@ -1,0 +1,35 @@
+R version 4.5.0 (2025-04-11)
+Platform: x86_64-pc-linux-gnu
+Running under: Debian GNU/Linux 13 (trixie)
+
+Matrix products: default
+BLAS:   /usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.1 
+LAPACK: /usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.1;  LAPACK version 3.12.0
+
+locale:
+ [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       
+ [4] LC_COLLATE=C.UTF-8     LC_MONETARY=C.UTF-8    LC_MESSAGES=C.UTF-8   
+ [7] LC_PAPER=C.UTF-8       LC_NAME=C              LC_ADDRESS=C          
+[10] LC_TELEPHONE=C         LC_MEASUREMENT=C.UTF-8 LC_IDENTIFICATION=C   
+
+time zone: Africa/Casablanca
+tzcode source: system (glibc)
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+loaded via a namespace (and not attached):
+[1] compiler_4.5.0
+   user  system elapsed 
+  4.776   0.255   5.040 
+   user  system elapsed 
+  0.068   0.000   0.074 
+  records nucleotides min  Q1 median mean  Q3 max N50   L50 N90   L90       GC
+1  100000       6e+07 600 600    600  600 600 600 600 50000 600 90000 49.78864
+  ambiguous extra_copies duplicate_ids mean_entropy
+1         0            0             0     1.996439
+159.8 MiB
+   user  system elapsed 
+ 27.886   0.850  28.753 
+  scanned excluded with_ORF orf_pct motif_hits records_with_hit
+1  100000        0    99524  99.524      14452            13471
