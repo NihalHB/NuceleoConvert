@@ -20,8 +20,12 @@ Detailed record scans have a one-million-symbol limit, 250,000-window limit and 
 
 An empty table can be a valid result. Check the input strand, windows, start list, code, candidate length and ambiguity. A missing GC estimate means no canonical denominator. If the data contain gaps or invalid characters, ORF scans skip affected records and the excluded count is visible. Do not remove uncertain symbols unless the resulting coordinate change is scientifically justified.
 
-If only one dataset is present, comparison requires a second uniquely named input. Clustering requires a variable, complete k-mer percentage column. Comparison summaries use the full processed datasets. To compare a filtered subset, export and reload it with a new name.
+If only one dataset is present, comparison requires a second uniquely named input. Clustering requires a variable, complete k-mer percentage column. Comparison summaries use the full processed datasets. For contiguity and length summaries, Assembly comparison can include the saved subset directly. For a full Comparative Analysis, export and reload the subset with a new name.
 
-## Optional extensions
+## Optional local folding and evidence
 
-RNA structure prediction is deferred. A future adapter could detect a locally installed ViennaRNA RNAfold executable, capture the version and flags, validate the input alphabet and length, parse dot-bracket notation and minimum free energy, and record temperature, parameter set and model limitations. The executable was absent from the validation environment. No folding result is simulated. There is no CAI, expression, BUSCO, read quality or experimental validation module.
+If only Import notation appears in RNA structure, check `Sys.which("RNAfold")` in RStudio. The ViennaRNA executable must be visible on the PATH used by R when the app starts. RStudio and a terminal may have different environments. See the [RNAfold manual](https://viennarna.readthedocs.io/en/latest/man/RNAfold.html). The importer accepts a single line of dots and parentheses. Omit FASTA headers, bases and energy values. Use the processed sequence length.
+
+Evidence joins require unique FASTA IDs and the same reference. An assembly transcript ID and a derived protein ID may differ. Verify the mapping upstream. Repeated keys in Salmon, missing headers, comma-delimited files or inconsistent column counts cause an import to fail. A zero in a linked TPM row is an observation. No linked measurement displays as a dash or NA.
+
+The atlas uses complete cases for PCA. Supply at least three complete records with two independent variable dimensions. If a saved subset is missing, check whether a new scan, evidence import or dataset switch cleared it. Reapply the filtering criteria after completing any new imports.

@@ -1,4 +1,4 @@
-VERSION <- "2.0.0-dev"
+VERSION <- "2.1.0-dev"
 AMB <- "[RYSWKMBDHVN]"
 BAD <- "[^ACGTURYSWKMBDHVN.\\-]"
 TYPES <- c("Automatic"="auto", "RNA"="rna", "DNA coding strand"="dna",

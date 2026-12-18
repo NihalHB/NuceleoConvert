@@ -110,9 +110,10 @@ do_job <- function(s,job,a,progress=function(...)NULL){
       s$jobs$filter <- s$params$filter <- NULL
       list(summary=scan_summary(m),per_record=m)
     },
+    structure=structure_tables(x,a),
     filter={
-      keep <- do.call(filter_set,c(list(d=annotated(s)),a))
-      list(filtered=public_stats(keep))
+      keep <- lab_records(s,a)
+      list(filtered=keep)
     },
     compare=compare_sets(lapply(s$sets,"[[","data"),coding(),a$motif,a$k,a$iupac,a$cds,a$cluster,progress),
     stop("Unknown analysis."))
@@ -123,20 +124,26 @@ do_job <- function(s,job,a,progress=function(...)NULL){
 manifest <- function(s,project,events){
   list(version=VERSION,created=timestamp(),project=project,R=R.version.string,packages=as.list(versions()),
        inputs=unname(lapply(s$sets,"[[","info")),active=s$active,record=s$index,candidate=s$candidate,
-       analyses=s$params,events=events)
+       analyses=s$params,workflow=s$workflow,events=events)
 }
 as_json <- function(z) jsonlite::toJSON(z,auto_unbox=TRUE,pretty=TRUE,null="null",digits=NA,na="null")
 save_session <- function(path,s,config){
   con <- gzfile(path,"wt",encoding="UTF-8")
   on.exit(close(con))
-  doc <- as_json(list(config=config,texts=unname(lapply(s$sets,"[[","text"))))
+  doc <- as_json(session_data(s,config))
   check(nchar(doc,"bytes")<320*1024^2,"Session exceeds the replay size limit. Export the ZIP instead.")
   writeLines(doc,con)
 }
+session_data <- function(s,config){
+  list(config=config,texts=unname(lapply(s$sets,"[[","text")),
+       evidence=unname(lapply(s$sets,function(z) lapply(z$evidence,"[[","text"))))
+}
 restore_session <- function(path,progress=function(...)NULL){
-  obj <- jsonlite::fromJSON(read_input(path,limit=320*1024^2),simplifyVector=FALSE)
+  restore_data(jsonlite::parse_json(read_input(path,limit=320*1024^2),simplifyVector=FALSE),progress)
+}
+restore_data <- function(obj,progress=function(...)NULL){
   cfg <- obj$config
-  check(identical(cfg$version,VERSION) && length(cfg$inputs)>0,"Incompatible session version or missing inputs.")
+  check(cfg$version %in% c("2.0.0-dev",VERSION) && length(cfg$inputs)>0,"Incompatible session version or missing inputs.")
   s <- new_state()
   check(length(cfg$inputs)==length(obj$texts),"Session is missing input text.")
   for(i in seq_along(cfg$inputs)){
@@ -146,14 +153,22 @@ restore_session <- function(path,progress=function(...)NULL){
     set <- input_set(text,a$name,a$filename,a$metadata,a$type,unlist(a$clean),a$sha256)
     set$info$loaded <- a$loaded
     s <- add_set(s,set)
+    for(fmt in names(a$evidence)){
+      meta <- a$evidence[[fmt]]
+      content <- obj$evidence[[i]][[fmt]]
+      check(is.character(content) && identical(hash(content),meta$text_sha256),"Evidence checksum mismatch.")
+      s <- attach_evidence(s,fmt,content,meta$filename,meta$release,meta$sha256)
+    }
   }
   s <- activate(s,cfg$active,cfg$record)
-  for(job in c("convert","qc","composition","orfs","codons","features","scan","filter","compare")){
+  for(job in c("convert","qc","composition","orfs","codons","features","structure","scan","filter","compare")){
     if(is.null(cfg$analyses[[job]])) next
     s <- do_job(s,job,cfg$analyses[[job]],progress)
     if(job=="orfs" && !is.null(cfg$candidate)) s <- select_candidate(s,cfg$candidate)
   }
+  check(all(names(cfg$analyses) %in% names(s$jobs)),"Unknown analysis in session.")
   s$jobs <- s$jobs[names(cfg$analyses)]
   s$params <- s$params[names(cfg$analyses)]
+  s$workflow <- cfg$workflow
   list(state=s,config=cfg)
 }

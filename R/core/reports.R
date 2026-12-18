@@ -8,6 +8,10 @@ write_orf <- function(s,path,peptide=FALSE){
 all_tables <- function(s){
   out <- list(record=public_stats(record(s)),assembly=result_tables(s,"assembly"))
   out$record <- list(properties=out$record)
+  m <- evidence_matrix(s)
+  out$matrix <- list(evidence=m)
+  out$audit <- list(checks=consistency(s,m))
+  out$assemblies <- assembly_lab(s)
   c(out,s$jobs[setdiff(names(s$jobs),c("scan","filter"))])
 }
 report_table <- function(d){
@@ -40,7 +44,7 @@ report_html <- function(path,s,cfg){
   })
   doc <- tags$html(lang="en",tags$head(tags$meta(charset="utf-8"),tags$title(cfg$project),
     tags$style("body{font:15px/1.6 system-ui;color:#16334b;max-width:960px;margin:4% auto;padding:0 24px}h2{color:#00746f;border-top:1px solid #a9cecf;padding-top:14px}img{display:block;width:86%;margin:auto}table{width:100%;font-size:12px;border-collapse:collapse;table-layout:fixed;margin:8px 0}td,th{text-align:left;padding:5px;border:1px solid #cde1e1;overflow-wrap:anywhere}th{background:#e9f6f3}pre{font:13px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere}h2,h3{break-after:avoid}tr,img{break-inside:avoid}@media print{body{margin:0}table{font-size:9px}}")),
-    tags$body(tags$p("NucleoConvert 2.0 · Nihal Habib · ",cfg$created),tags$h1(cfg$project),
+    tags$body(tags$p("NucleoConvert 2.1 · Nihal Habib · ",cfg$created),tags$h1(cfg$project),
       tags$p("Dataset ",s$active," · Record ",s$index," · ",record(s)$header),
       tags$p(s$sets[[s$active]]$info$metadata),
       tags$p("Tables show up to 10 rows and 100 characters per cell. Full tables are in the ZIP. Results describe processed sequences. All coordinates are 1-based and inclusive."),
@@ -49,16 +53,20 @@ report_html <- function(path,s,cfg){
   writeLines(c("<!doctype html>",as.character(doc)),path,useBytes=TRUE)
 }
 archive <- function(path,s,cfg){
+  path <- file.path(normalizePath(dirname(path)),basename(path))
   dir <- tempfile()
   dir.create(dir)
   on.exit(unlink(dir,recursive=TRUE))
   at <- function(name) file.path(dir,name)
   writeLines(as_json(cfg),at("configuration.json"))
   writeLines(as_json(cfg$events),at("log.json"))
+  passport_html(at("passport.html"),s)
+  write_script(at("reproduce.R"),s,cfg,TRUE)
   report_html(at("report.html"),s,cfg)
   if(capabilities("cairo")) report_pdf(at("report.pdf"),s,cfg)
   for(i in seq_along(s$sets)){
     z <- s$sets[[i]]
+    for(k in names(z$evidence)) writeBin(charToRaw(z$evidence[[k]]$text),at(sprintf("evidence-%d-%s.tsv",i,k)))
     writeBin(charToRaw(z$text),at(paste0("input-",i,".txt")))
     write_fasta(z$data$header,z$data$sequence,at(paste0("processed-",i,".fasta")))
     write_table(public_stats(z$data),at(paste0("statistics-",i,".csv")))
@@ -74,6 +82,10 @@ archive <- function(path,s,cfg){
     d <- dataset(s)[f$record,]
     write_fasta(d$header,d$sequence,at("filtered.fasta"))
   }
+  export_results(s,at)
+  zip::zipr(path,list.files(dir),root=dir)
+}
+export_results <- function(s,at){
   tables <- all_tables(s)
   for(key in names(tables)){
     lst <- tables[[key]]
@@ -83,7 +95,8 @@ archive <- function(path,s,cfg){
       save_plot(p,at(paste0(key,"-",gsub(" ","-",n),".pdf")),"pdf")
     }
   }
-  zip::zipr(path,list.files(dir),root=dir)
+  save_plot(nx_plot(tables$assemblies$curves),at("assembly-Nx.pdf"),"pdf")
+  if(!is.null(s$jobs$structure)) save_plot(structure_plot(s$jobs$structure),at("structure.pdf"),"pdf")
 }
 
 # Compact, printable companion to the HTML report. Cairo embeds local fonts.
@@ -101,7 +114,7 @@ report_pdf <- function(path,s,cfg){
   fresh <- function(){
     grid::grid.newpage()
     page <<- page+1
-    label(.07,.96,"NucleoConvert 2.0    /    RNA Sequence Intelligence",11,teal,TRUE)
+    label(.07,.96,"NucleoConvert 2.1    /    RNA Sequence Intelligence",11,teal,TRUE)
     label(.07,.046,paste("Nihal Habib    ·   ",cfg$created,"    ·   ",page),9)
     pos <<- .91
   }

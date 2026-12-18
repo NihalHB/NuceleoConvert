@@ -4,6 +4,15 @@ PAGES <- c(home="Overview",manage="Sequence Manager",convert="Conversion Toolkit
            export="Reports and Export",guide="Documentation")
 ICONS <- c("table-cells-large","folder-open","right-left","clipboard-check","chart-column","bars-staggered",
            "table-cells","magnifying-glass","layer-group","code-compare","file-arrow-down","book-open")
+ICONS <- setNames(ICONS,names(PAGES))
+PAGES <- c(PAGES,passport="Transcript passport",atlas="Transcriptome atlas",matrix="Evidence matrix",
+           lab="Filtering lab",annotations="Functional annotation",audit="Consistency checks",
+           structure="RNA structure",studio="Figure composer",workflow="Workflow designer",assemblies="Assembly comparison")
+ICONS <- c(ICONS,passport="id-card",atlas="braille",matrix="table",lab="sliders",annotations="tags",audit="list-check",
+           structure="bezier-curve",studio="palette",workflow="diagram-project",assemblies="chart-line")
+groups <- list(Workspace=c("home","manage","workflow"),Exploration=c("atlas","passport","matrix","annotations","audit"),
+               Sequences=c("convert","qc","composition","orfs","codons","features","structure"),
+               Assemblies=c("assembly","lab","assemblies","compare"),Publication=c("studio","export","guide"))
 panel <- function(title,...,class="") div(class=paste("sheet",class),h3(title),...)
 fields <- function(...) div(class="fields",...)
 two <- function(...) div(class="two",...)
@@ -92,8 +101,8 @@ work_ui <- function(){
        checkboxInput("cluster","Average-linkage clustering on standardized k-mer percentages"),
        go("compare","Run comparison")),uiOutput("compare_box"),view_ui("compare_view")),
     export=tagList(panel("Project archive",textInput("project","Project title","RNA sequence analysis"),
-       hint("Archives include original sequences and metadata. Keep sensitive data local. Session files contain all loaded inputs. PDF export uses local Cairo when available."),
-       conditionalPanel("output.ready",div(class="buttons",downloadButton("report","HTML report"),if(capabilities("cairo"))downloadButton("pdf","PDF report"),downloadButton("archive","Complete ZIP"),
+       hint("Scripts and archives include original sequences, evidence and metadata. Keep sensitive data local. Session files contain all loaded inputs. PDF export uses local Cairo when available."),
+       conditionalPanel("output.ready",div(class="buttons",downloadButton("script","Reproducible R script"),downloadButton("report","HTML report"),if(capabilities("cairo"))downloadButton("pdf","PDF report"),downloadButton("archive","Complete ZIP"),
            downloadButton("config","Configuration"),downloadButton("session","Save session"))),conditionalPanel("!output.ready",hint("Load a dataset to enable exports."))),
        panel("Restore a saved session",hint("Restoring replaces the workspace and reruns saved analyses. Only open your own compatible session files."),
              fileInput("restorefile","Session (.json.gz)"),go("restore","Restore session")),
@@ -102,14 +111,15 @@ work_ui <- function(){
                   panel("Methods",tags$pre(class="manual",paste(readLines("docs/METHODS.md",warn=FALSE),collapse="\n"))),
                   panel("About",p("Developed by Nihal Habib · UM6SS · Fulbright Scholar at George Washington University"),
                         p("NucleoConvert ",VERSION),verbatimTextOutput("versions"))))
-  nav <- lapply(seq_along(PAGES),function(i) tagList(
-    if(i %in% c(1,4,9,11)) div(class="group",c("Workspace","Sequence analysis","Datasets","Project")[match(i,c(1,4,9,11))]),
-    tags$button(type="button",class="navitem","data-page"=names(PAGES)[i],icon(ICONS[i]),PAGES[i])))
+  pages <- c(pages,studio_pages())
+  nav <- lapply(names(groups),function(g) tagList(div(class="group",g),
+    lapply(groups[[g]],function(key) tags$button(type="button",class="navitem","data-page"=key,
+        icon(ICONS[[key]]),PAGES[[key]]))))
   fluidPage(theme=bslib::bs_theme(version=5,primary="#00766f",base_font="system-ui"),
-    tags$head(tags$title("NucleoConvert 2.0 — RNA Sequence Intelligence"),tags$link(rel="stylesheet",href="style.css"),
-              tags$script(src="work.js")),
+    tags$head(tags$title("NucleoConvert 2.1 — RNA Sequence Intelligence"),tags$link(rel="stylesheet",href="style.css"),
+              tags$script(src="work.js"),tags$link(rel="stylesheet",href="studio.css")),
     div(class="shell",tags$aside(id="side",div(class="brand",tags$img(src="mark.svg",alt=""),div(strong("NucleoConvert"),span("RNA Sequence Intelligence"))),
-      tags$nav(nav),div(class="foot",span("v2.0 · Local session"),tags$button(id="theme",type="button",icon("moon"),"Dark mode"))),
+      tags$nav(nav),div(class="foot",span("v2.1 · Local session"),tags$button(id="theme",type="button",icon("moon"),"Dark mode"))),
       tags$main(div(class="top",tags$button(id="menu",type="button","aria-label"="Toggle navigation",icon("bars")),
                     div(class="heading",h1(textOutput("heading",inline=TRUE)),uiOutput("subtitle")),
                     div(class="pick",selectInput("active","Dataset",NULL),selectizeInput("record","Record",NULL))),

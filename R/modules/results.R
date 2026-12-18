@@ -25,10 +25,10 @@ available_plots <- function(tables,key){
       "Compare ORFs"=,"Longest ORF"=any(is.finite(d$longest_aa)),TRUE)
   },logical(1))]
 }
-grid_table <- function(d){
+grid_table <- function(d,selection="none"){
   # Bound long cells before serializing table pages. Downloads retain full strings.
   for(k in names(d)) if(is.character(d[[k]])) d[[k]] <- substr(d[[k]],1,180)
-  t <- DT::datatable(d,style="default",rownames=FALSE,escape=TRUE,selection="none",
+  t <- DT::datatable(d,style="default",rownames=FALSE,escape=TRUE,selection=selection,
           options=list(scrollX=TRUE,pageLength=6,lengthMenu=c(6,15,50,100),autoWidth=TRUE))
   nums <- names(d)[vapply(d,function(x) is.double(x) && any(x!=trunc(x),na.rm=TRUE),logical(1))]
   if(length(nums)) t <- DT::formatRound(t,nums,3)

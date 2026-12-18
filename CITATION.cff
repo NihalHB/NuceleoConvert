@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "Please cite NucleoConvert and specify the version and commit used."
-title: "NucleoConvert 2.0 — RNA Sequence Intelligence"
+title: "NucleoConvert 2.1 — RNA Sequence Intelligence"
 type: software
 authors:
   - family-names: Habib
@@ -8,4 +8,4 @@ authors:
     email: nhabib@um6ss.ma
 repository-code: "https://github.com/NihalHB/NuceleoConvert"
 license: MIT
-version: "2.0.0-dev"
+version: "2.1.0-dev"
