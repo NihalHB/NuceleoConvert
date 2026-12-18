@@ -1,0 +1,7 @@
+library(shiny)
+library(ggplot2)
+options(shiny.maxRequestSize=320*1024^2,shiny.autoload.r=FALSE)
+for (f in list.files("R",pattern="\\.R$",recursive=TRUE,full.names=TRUE)) source(f,local=TRUE)
+ui <- work_ui()
+server <- function(input,output,session) work_server(input,output,session)
+shinyApp(ui,server)

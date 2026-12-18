@@ -1,119 +1,102 @@
-# NucleoConvert 
+<p align="center"><img src="www/mark.svg" width="75" alt="NucleoConvert RNA hairpin"></p>
 
-**NucleoConvert** is an all-in-one R Shiny application designed to seamlessly convert DNA sequences into RNA while unlocking a suite of quality checks, statistical insights, and rich interactive visualizations. Whether you're a researcher, educator, or student, this tool brings sequence exploration to your fingertips—with style.
+# NucleoConvert 2.0 — RNA Sequence Intelligence
 
----
+**Local R/Shiny workbench for RNA sequences, coding regions and de novo transcriptomes.**
+Developed by **Nihal Habib** · UM6SS · Fulbright Scholar at George Washington University
 
-## Features
+[Quick start](#quick-start) · [User guide](docs/GUIDE.md) · [Methods](docs/METHODS.md) · [Validation](docs/VALIDATION.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
 
-- **DNA-to-RNA Conversion**:
-  - Convert DNA sequences to RNA with optional cleaning (remove gaps, N's, and invalid characters).
-  - Preserve or clean sequences based on user preferences.
+![Running Shiny overview with synthetic panel A](docs/screenshots/overview.png)
 
-- **Quality Control**:
-  - Sequence length validation.
-  - GC content analysis with warnings for high/low GC.
-  - Detection of gaps, homopolymers, and invalid characters.
+A transcript FASTA often arrives without read qualities, a reference genome or verified coding boundaries. NucleoConvert helps you examine the available sequence evidence, record how it was processed and export candidate regions for follow-up. It makes no species assumption. Analysis runs locally after package installation.
 
-- **Advanced RNA Analysis**:
-  - **Codon Usage**: Analyze codon frequencies and generate interactive visualizations.
-  - **ORF Finder**: Identify open reading frames (ORFs) in RNA sequences.
-  - **Poly-A Tail Detection**: Detect and analyze poly-A tails in mRNA sequences.
+## Quick start
 
-- **Interactive Visualizations**:
-  - GC content pie chart.
-  - Nucleotide frequency bar chart.
-  - Dinucleotide frequency heatmap.
-  - Positional nucleotide distribution.
-  - Sequence complexity analysis.
-  - Homopolymer distribution.
+For an extracted project ZIP, open its folder in RStudio. Confirm that the working directory contains `app.R`. In the R console run
 
-- **Data Export**:
-  - Download RNA sequences in FASTA format.
-  - Export sequence statistics and QC reports in CSV format.
+```r
+source("install.R")    # once, with Internet access
+shiny::runApp()
+```
 
----
+Use **Stop** to end the session. The original launcher is available through `source("mainapp.R")` or `Rscript mainapp.R` from the project root. In RStudio you can also open `app.R` and click **Run App**.
 
-## Installation
+The Git remote retains the historical spelling **NuceleoConvert**. If the development branch is available on the remote, clone it with
 
-### Prerequisites
-- **R** (version 4.2.1 or higher)
-- **RStudio** (recommended for ease of use)
-- Required R packages: `shiny`, `shinythemes`, `stringr`, `plotly`, `ggplot2`, `DT`, `shinyFeedback`
+```sh
+git clone --branch dev/nucleoconvert-2.0 https://github.com/NihalHB/NuceleoConvert.git
+cd NuceleoConvert
+```
 
-### Steps
-1. Clone this repository:
-   ```bash
-   git clone https://github.com/your-username/NucleoConvert-Analytics-Suite.git
-   cd NucleoConvert-Analytics-Suite
-   ```
+For an offline Git bundle, use `git clone -b dev/nucleoconvert-2.0 NucleoConvert-2.0.bundle NucleoConvert` instead. The bundle includes the base history.
 
-2. Install the required R packages:
-   ```R
-   install.packages(c("shiny", "shinythemes", "stringr", "plotly", "ggplot2", "DT", "shinyFeedback"))
-   ```
+### Dependencies
 
-3. Run the Shiny app:
-   ```R
-   shiny::runApp()
-   ```
+Use R 4.2.1 or later with a compatible Bioconductor release. The development build was exercised on R 4.5.0 under Linux. Native macOS and Windows verification is pending.
 
----
+| Purpose | Packages |
+|---|---|
+| User interface and tables | shiny, bslib, DT, htmltools |
+| Sequence analysis | Biostrings from Bioconductor, stringi |
+| Plots and reports | ggplot2, grid in R, optional ragg and svglite |
+| Configuration, checksums and archives | jsonlite, digest, zip |
+| Installation and tests | BiocManager, testthat, withr |
 
-## Usage
+See [DESCRIPTION](DESCRIPTION) for requirements and [versions.csv](docs/versions.csv) for the tested direct dependencies. The application needs no API key or cloud service. It does not require Python, a separate web server or a reference database.
 
-1. **Input DNA Sequence**:
-   - Paste your DNA sequence into the input box.
-   - Choose whether to auto-clean the sequence (remove gaps, N's, and invalid characters).
+## What you can do
 
-2. **Convert to RNA**:
-   - Click the "Process Sequence" button to convert DNA to RNA.
+| Workspace | Inputs and results |
+|---|---|
+| Sequence Manager | Raw DNA or RNA, pasted FASTA, single or multi-record FASTA, CDS and assembly FASTA, gzip, per-record detection, duplicate flags and a preprocessing log |
+| Conversion Toolkit | Coding or template orientation at import, T/U conversion, complement, reversal, reverse complement, extraction, trimming, confirmation for terminal A removal, frame translation and batch FASTA |
+| Quality and composition | Canonical counts, GC, AU, skew, ambiguity, invalid symbols, gaps, homopolymers, entropy, windows, 1–6-mers and overlapping IUPAC motif coordinates |
+| ORF and Translation | Nested candidates on three frames, optional reverse strands, configurable starts, codes 1/2/4/11, optional 3′ partials, coordinate track and peptide extraction |
+| Codon Usage | All 64 triplets, RSCU, GC1–3, amino acids and stops for a selected candidate, supplied CDS or exploratory frame |
+| RNA Features | Terminal A, internal A-rich windows, AU/GC-rich windows, signal motifs and candidate UTRs and uORFs |
+| Transcriptome Analysis | N50, N90, L50, L90, quartiles, length bins, GC, redundancy, ambiguity, longest ORF distribution, multi-criteria filters and retained FASTA |
+| Comparative Analysis | Named datasets, distribution plots, exact overlap, motif density, pooled words, optional supplied-CDS codons and average-linkage clustering |
+| Reports and Export | CSV, TSV, FASTA, peptide FAA, PNG at 72–600 dpi, vector PDF and optional SVG, HTML, Cairo PDF, JSON, compressed sessions and ZIP |
 
-3. **Explore Results**:
-   - View the RNA sequence and detailed statistics in the **RNA Output** tab.
-   - Use the **Analytics** tab to explore interactive visualizations.
-   - Perform advanced RNA analysis (codon usage, ORF finding, poly-A tail detection) in the **RNA Analysis** tab.
+### Try it
 
-4. **Download Results**:
-   - Download the RNA sequence in FASTA format.
-   - Export sequence statistics and QC reports in CSV format.
+1. Load the synthetic example on Overview. Run **Sequence Composition** with AAUAAA and inspect the highlighted positions.
+2. Open **ORF and Translation**, set a minimum of two amino acids and run the scan. Select a track. In **Codon Usage**, choose **Selected ORF** to retain its code and strand.
+3. For an assembly, import a multi-FASTA, review duplicate IDs, then run **Transcriptome Analysis**. Apply the length and motif filters and export the retained records.
+4. Add a second dataset to compare length and GC distributions. Keep CDS comparison off unless the records are coding regions. Save both the analysis ZIP and replayable session.
 
----
+[ORF track](docs/screenshots/orfs.png) · [Composition](docs/screenshots/composition.png) · [Dark mode](docs/screenshots/dark.png) · [Mobile](docs/screenshots/mobile.png)
 
-## Contributing
+Screenshots show a running local application with synthetic data generated by [generate.R](examples/generate.R). The example panels have no biological interpretation.
 
-We welcome contributions! If you'd like to contribute to this project, please follow these steps:
+## Interpretation and reproducibility
 
-1. Fork the repository.
-2. Create a new branch for your feature or bugfix:
-   ```bash
-   git checkout -b feature/your-feature-name
-   ```
-3. Commit your changes:
-   ```bash
-   git commit -m "Add your commit message here"
-   ```
-4. Push to your branch:
-   ```bash
-   git push origin feature/your-feature-name
-   ```
-5. Open a pull request and describe your changes.
+GC uses A + C + G + U as the denominator. Retained ambiguities count toward nucleotide length. Coordinates are 1-based and inclusive on the processed sequence. Removing symbols may change frames. Candidate ORFs include their stop in nucleotide span and exclude it from peptide length. The full [methods](docs/METHODS.md) cover filtering, partial candidates, missing values, clustering and plot sampling.
 
----
+FASTA alone cannot establish read quality, expression, completeness, regulation or protein-coding status. Secondary structure prediction is deferred. [Scope and resource limits](docs/TROUBLESHOOTING.md) explain the optional ViennaRNA design and local memory requirements.
 
-## License
+Each submission records the active sequence and settings. Reports summarize the current workspace. The export archive includes the decompressed inputs, processed sequences, analysis tables, figures, parameters, logs and reports. Use **Save session** separately to replay the submitted analyses. Files can contain sensitive sequences and metadata.
 
-This project is licensed under the **MIT License**. 
-See the [LICENSE](LICENSE) file for details.
+## Repository layout
 
----
+| Path | Responsibility |
+|---|---|
+| `app.R`, `mainapp.R`, `install.R` | App entry, compatibility launcher and package installation |
+| `R/core/` | Input validation, workspace, checksums, session replay and reports |
+| `R/analysis/` | Sequence patterns, ORFs, codons, assembly and comparative statistics |
+| `R/modules/`, `R/visualization/` | Shiny interface, reusable result modules, downloads and ggplot2 figures |
+| `www/`, `examples/` | Local styles, navigation, logo and deterministic FASTA panels |
+| `tests/`, `docs/` | Regression tests, benchmark, audit, guide, methods and screenshots |
 
-## Contact
+## Testing and contributing
 
-For questions, feedback, or collaboration opportunities, please contact:
+Run `Rscript tests/run.R` from the project root. The optional benchmark command is `Rscript tests/benchmark.R 100000 600 100000`. Review [validation](docs/VALIDATION.md), the [audit](docs/AUDIT.md) and [changes](NEWS.md).
 
-- **Nihal Habib**  
-  Email: nhabib@um6ss.ma  
-  LinkedIn: (https://www.linkedin.com/in/nihal-habib-5546a4166/)
+For contributions, branch from the current development revision, provide a small reproducible synthetic input and expected output, add regression coverage and document any changed scientific assumptions. Run the tests and submit a pull request with package versions and screenshots for interface changes. Keep private sequence files out of commits.
 
+## Attribution and citation
 
+Nihal Habib. *NucleoConvert 2.0 — RNA Sequence Intelligence*. R/Shiny software, development version 2.0.0-dev. [Source repository](https://github.com/NihalHB/NuceleoConvert). Include the commit and access date used in your work. See [CITATION.cff](CITATION.cff).
+
+[MIT license](LICENSE) · [nhabib@um6ss.ma](mailto:nhabib@um6ss.ma) · [LinkedIn](https://www.linkedin.com/in/nihal-habib-5546a4166/)
