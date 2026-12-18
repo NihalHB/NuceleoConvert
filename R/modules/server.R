@@ -3,21 +3,24 @@ nav_button <- function(key,label,primary=FALSE) tags$button(type="button","data-
 formatted <- function(x) format(x,big.mark=",",scientific=FALSE,trim=TRUE)
 tile <- function(i,title,value,caption) div(class="stat",div(icon(i),title),strong(value),tags$small(caption))
 overview <- function(s){
-  if(is.null(s$active)) return(div(class="welcome",div(class="kicker","NucleoConvert 2.0"),
+  if(is.null(s$active)) return(div(class="welcome",div(class="kicker","NucleoConvert 2.1"),
     h2("Explore an RNA sequence or an assembly"),
     p("Paste a sequence, open a FASTA file or explore a synthetic transcript panel. Your analysis runs in this local R session."),
     div(class="buttons",nav_button("manage","Add sequences",TRUE),actionButton("example","Load example panel")),
     hr(),hint("DNA and RNA · Single or multiple records · FASTA and gzip")))
   a <- s$sets[[s$active]]$summary
-  tagList(div(class="stats",tile("layer-group","Transcripts",formatted(a$records),paste(formatted(a$extra_copies),"extra exact copies")),
+  tagList(div(class="hero",div(div(class="kicker","Active assembly"),h2(s$active),
+      span(s$sets[[s$active]]$info$filename," · ",length(s$sets[[s$active]]$evidence)," evidence sources")),
+      div(class="buttons",nav_button("atlas","Explore atlas",TRUE),nav_button("manage","Add data"))),
+    div(class="stats",tile("layer-group","Transcripts",formatted(a$records),paste(formatted(a$extra_copies),"extra exact copies")),
      tile("ruler-horizontal","Nucleotides",formatted(a$nucleotides),paste("Median",formatted(a$median),"nt")),
      tile("chart-simple","N50",paste(formatted(a$N50),"nt"),paste("L50 ·",formatted(a$L50),"records")),
      tile("percent","GC content",if(is.na(a$GC)) "Undefined" else sprintf("%.2f%%",a$GC),paste(formatted(a$ambiguous),"ambiguous symbols"))),
     two(panel("Transcript lengths",plotOutput("length_plot",height=250),hint("Lengths include ambiguous nucleotides and exclude gaps and invalid characters.")),
         panel("GC distribution",plotOutput("gc_plot",height=250),hint("GC uses canonical bases only. Records without canonical bases have undefined GC."))),
     div(class="split",h3("Explore this dataset"),span(class="pill","Loaded · ",s$active)),
-    div(class="links",nav_button("qc","Inspect a sequence"),nav_button("orfs","Explore ORFs"),
-        nav_button("assembly","Filter transcripts"),nav_button("export","Build a report")))
+    div(class="links",nav_button("matrix","Evidence matrix"),nav_button("passport","View passport"),
+        nav_button("lab","Filter transcripts"),nav_button("workflow","Design workflow")))
 }
 job_args <- function(input,job){
   coding <- list(code=input$code,starts=input$starts,min_aa=input$minaa,both=input$both,partial=input$partial)
@@ -64,7 +67,7 @@ work_server <- function(input,output,session){
   output$subtitle <- renderUI({
     s <- state()
     if(is.null(s$active)) return(hint("RNA Sequence Intelligence · Local workspace"))
-    if(input$page %in% c("home","assembly","compare","export","guide"))
+    if(input$page %in% c("home","assembly","compare","export","guide","atlas","matrix","lab","audit","annotations","assemblies","workflow","studio"))
       hint(paste(length(s$sets),if(length(s$sets)==1) "dataset loaded  · " else "datasets loaded  · ",s$sets[[s$active]]$info$filename))
     else hint("Record ",s$index," · ",record(s)$id," · ",record(s)$nt," nt · ",record(s)$alphabet)
   })
@@ -239,5 +242,6 @@ work_server <- function(input,output,session){
   })
   output$events <- DT::renderDT({req(length(events()));grid_table(do.call(rbind,lapply(events(),as.data.frame)))})
   output$versions <- renderPrint({print(R.version.string);print(versions())})
+  studio_server(input,output,session,state,log,execute)
   export_handlers(input,output,session,state,sync,events,execute,log)
 }

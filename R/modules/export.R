@@ -8,7 +8,7 @@ export_handlers <- function(input,output,session,state,sync,events,execute,log){
     log("restore",z$config$created)
     showNotification("Session restored. Results show saved settings. Controls are for new runs.",duration=8)
   }))
-  files <- c(individual="record.fasta",all="dataset.fasta",statistics="statistics.csv",filtered="filtered.fasta",
+  files <- c(script="reproduce.R",individual="record.fasta",all="dataset.fasta",statistics="statistics.csv",filtered="filtered.fasta",
              converted="converted.fasta",orfnt="candidate.fasta",orfaa="candidate.faa",report="report.html",pdf="report.pdf",
              archive="analysis.zip",config="configuration.json",session="session.json.gz")
   for(i in names(files)) local({
@@ -21,6 +21,7 @@ export_handlers <- function(input,output,session,state,sync,events,execute,log){
       cfg <- manifest(s,input$project,events())
       tryCatch(withProgress(message=paste("Preparing",files[[key]]),value=.2,{
         switch(key,
+          script=write_script(path,s,cfg),
           individual=write_fasta(r$header,r$sequence,path),
           all=write_fasta(d$header,d$sequence,path),
           statistics=write_table(public_stats(d),path),
