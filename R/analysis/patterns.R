@@ -32,7 +32,7 @@ regions <- function(x,first,last,label,strand="+"){
 runs <- function(x,pattern,label){
   h <- gregexpr(pattern,x,perl=TRUE)[[1]]
   if(h[1]<0) return(data.frame())
-  regions(x,as.integer(h),h+attr(h,"match.length")-1L,label)
+  regions(x,as.integer(h),as.integer(h+attr(h,"match.length")-1L),label)
 }
 homopolymers <- function(x,min_run=5){
   a <- runs(x,sprintf("([ACGU])\\1{%d,}",whole(min_run,2)-1),"Homopolymer")

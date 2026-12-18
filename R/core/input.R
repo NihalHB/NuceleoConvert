@@ -19,8 +19,17 @@ hash <- function(x) digest::digest(x,algo="sha256",serialize=FALSE)
 read_input <- function(path,limit=300*1024^2) {
   con <- gzfile(path,"rb")
   on.exit(close(con))
-  b <- readBin(con,"raw",n=limit+1)
-  check(length(b)<=limit,"Expanded input exceeds 300 MiB. Split the dataset.")
+  chunks <- list()
+  used <- 0
+  repeat {
+    part <- readBin(con,"raw",n=min(limit-used+1,8*1024^2))
+    if(!length(part)) break
+    used <- used+length(part)
+    check(used<=limit,"Expanded input exceeds its size limit. Split the dataset.")
+    chunks[[length(chunks)+1L]] <- part
+  }
+  check(used>0,"Empty input file.")
+  b <- do.call(c,chunks)
   check(!any(b==as.raw(0)),"Binary or damaged input. Supply UTF-8 text.")
   s <- rawToChar(b)
   check(validUTF8(s),"Input must be UTF-8.")
@@ -28,9 +37,9 @@ read_input <- function(path,limit=300*1024^2) {
   s
 }
 parse_sequences <- function(text) {
-  check(length(text)==1 && !is.na(text) && nzchar(trimws(text)),"Supply a sequence or FASTA file.")
-  lines <- strsplit(sub("^\ufeff","",text),"\r\n?|\n",perl=TRUE)[[1]]
-  lines <- lines[nzchar(trimws(lines))]
+  check(length(text)==1 && !is.na(text) && nzchar(text),"Supply a sequence or FASTA file.")
+  lines <- stringi::stri_split_lines1(sub("^\ufeff","",text))
+  lines <- lines[!grepl("^[[:space:]]*$",lines)]
   check(length(lines)>0,"Empty sequence.")
   heads <- startsWith(lines,">")
   if (any(heads)) {
@@ -43,7 +52,7 @@ parse_sequences <- function(text) {
       # Collapse wrapped records in a single pass over line offsets.
       ends <- cumsum(nchar(seqs))[cumsum(diff(c(which(heads),length(lines)+1))-1)]
       if(all(nchar(seqs)==nchar(seqs,"bytes"))) {
-        seqs <- substring(paste0(seqs,collapse=""),c(1,head(ends,-1)+1),ends)
+        seqs <- stringi::stri_sub(paste0(seqs,collapse=""),c(1,head(ends,-1)+1),ends)
       } else seqs <- unname(vapply(split(seqs,cumsum(heads)[!heads]),paste0,"",collapse=""))
     }
   } else {
