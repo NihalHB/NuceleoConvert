@@ -43,6 +43,8 @@ view_server <- function(id,key,state,log,choose){
       result_tables(s,key)
     })
     plots <- reactive(available_plots(tables(),key))
+    output$hasresults <- reactive(!is.null(state()$active) && length(tables())>0)
+    outputOptions(output,"hasresults",suspendWhenHidden=FALSE)
     output$hasplots <- reactive(length(plots())>0)
     outputOptions(output,"hasplots",suspendWhenHidden=FALSE)
     observe({
@@ -50,9 +52,12 @@ view_server <- function(id,key,state,log,choose){
       if(!length(t)) return()
       choices <- names(t)
       if(key=="assembly" && "filtered" %in% choices) choices <- c("filtered",setdiff(choices,"filtered"))
-      updateSelectInput(session,"table",choices=setNames(choices,gsub("_"," ",choices)),selected=choices[1])
+      selected <- isolate(input$table)
+      if(!length(selected) || !selected %in% choices || (key=="assembly" && "filtered" %in% choices)) selected <- choices[1]
+      updateSelectInput(session,"table",choices=setNames(choices,gsub("_"," ",choices)),selected=selected)
       p <- plots()
-      updateSelectInput(session,"plot",choices=p,selected=p[1])
+      previous <- isolate(input$plot)
+      if(length(p)) updateSelectInput(session,"plot",choices=p,selected=if(length(previous) && previous %in% p) previous else p[1])
     })
     current <- reactive({
       req(input$table %in% names(tables()))

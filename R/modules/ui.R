@@ -12,7 +12,7 @@ go <- function(id,label) actionButton(id,label,class="btn-primary")
 num <- function(id,label,x,min=0,max=1e9) numericInput(id,label,x,min,max)
 view_ui <- function(id) {
   ns <- NS(id)
-  div(class="sheet",div(class="viewbar",selectInput(ns("table"),"Result table",NULL),
+  conditionalPanel("output.hasresults",ns=ns,div(class="sheet",div(class="viewbar",selectInput(ns("table"),"Result table",NULL),
       downloadButton(ns("csv"),"CSV"),downloadButton(ns("tsv"),"TSV")),
       DT::DTOutput(ns("rows")),uiOutput(ns("hidden_note")),
       conditionalPanel("output.hasplots",ns=ns,
@@ -21,7 +21,7 @@ view_ui <- function(id) {
             conditionalPanel("input.format=='png'",ns=ns,numericInput(ns("dpi"),"DPI",300,72,600,step=1)),
             downloadButton(ns("figure"),"Figure"),downloadButton(ns("data"),"Plot CSV")),
         plotOutput(ns("image"),height="360px",click=ns("click"),hover=hoverOpts(ns("hover"),delay=90)),
-        textOutput(ns("tooltip"))))
+        textOutput(ns("tooltip")))))
 }
 # Shared controls stay visible above the relevant tab. Jobs snapshot settings on submission.
 settings_ui <- function(){
@@ -64,22 +64,22 @@ work_ui <- function(){
       conditionalPanel("input.operation=='Extract'",fields(num("first","First position",1,1),num("last","Last position",30,1))),
       conditionalPanel("input.operation=='Trim terminal A'",num("trimA","Minimum tract",8,1),checkboxInput("confirm","I confirm removal of terminal A tracts")),
       hint("RNA and DNA options change alphabets. Select a template orientation during import for transcription. A complement alone runs 3′ to 5′. Translation uses complete triplets and * for stops."),
-      go("convert","Convert")),uiOutput("converted_box")),
+      go("convert","Convert")),uiOutput("converted_box"),view_ui("convert_view")),
     qc=tagList(panel("Sequence properties",fields(num("run","Minimum run",5,2),num("low","Low entropy below (bits)",1.2,0,2)),
       hint("FASTA describes residues. Phred scores, error rates and RNA integrity require additional evidence."),
-      go("qc","Calculate properties")),uiOutput("qc_box")),
+      go("qc","Calculate properties")),uiOutput("qc_box"),view_ui("qc_view")),
     composition=tagList(panel("Words and windows",checkboxInput("reverse_motif","Find motifs on both strands"),
       hint("Searches overlap. Ambiguity expansion applies to the pattern only. Position previews show up to 500 symbols."),
-      go("composition","Analyze composition")),uiOutput("inspect"),uiOutput("composition_box")),
+      go("composition","Analyze composition")),uiOutput("inspect"),uiOutput("composition_box"),view_ui("composition_view")),
     orfs=tagList(panel("Candidate reading frames",hint("All three frames are scanned. Coverage includes the stop triplet when present. Click a track or select a candidate. ORFs alone do not establish coding status."),
-      go("orfs","Find ORFs")),uiOutput("peptide"),uiOutput("orfs_box")),
+      go("orfs","Find ORFs")),uiOutput("peptide"),uiOutput("orfs_box"),view_ui("orfs_view")),
     codons=tagList(panel("Choose a coding region",
        selectInput("region","Region",c("Exploratory frame","Selected ORF","Current record is a CDS","Dataset of CDSs")),
        hint("CDS inputs start in frame 1. An ORF inherits its scan code. Whole transcript frames may include UTRs. Stop codons are counted separately from amino acids."),
-       go("codons","Calculate codon usage")),uiOutput("codons_box")),
+       go("codons","Calculate codon usage")),uiOutput("codons_box"),view_ui("codons_view")),
     features=tagList(panel("Candidate RNA features",fields(num("tail","Minimum terminal A tract",8,1),num("rich","Rich windows ≥ (%)",70,0,100)),
       hint("Screens AAUAAA, AUUAAA, AUUUA and your motif. Select a forward ORF to infer flanking regions and upstream candidates. Missing terminal A does not establish absence of polyadenylation."),
-      go("features","Find features")),uiOutput("features_box")),
+      go("features","Find features")),uiOutput("features_box"),view_ui("features_view")),
     assembly=tagList(panel("Assembly profile",hint("Lengths count IUPAC nucleotides. N50 describes contiguity. Completeness, expression and correctness require independent evidence."),
        go("scan","Scan all records for ORFs and motif")),uiOutput("scan_box"),
        tags$details(class="sheet",tags$summary("Filter transcripts and export FASTA"),
@@ -90,7 +90,7 @@ work_ui <- function(){
     compare=tagList(panel("Compare all loaded datasets",hint("Summaries use processed sequences and forward motif counts. These comparisons do not measure expression."),
        checkboxInput("cds","All datasets contain CDSs in frame 1. Include codon frequencies."),
        checkboxInput("cluster","Average-linkage clustering on standardized k-mer percentages"),
-       go("compare","Run comparison")),uiOutput("compare_box")),
+       go("compare","Run comparison")),uiOutput("compare_box"),view_ui("compare_view")),
     export=tagList(panel("Project archive",textInput("project","Project title","RNA sequence analysis"),
        hint("Archives include original sequences and metadata. Keep sensitive data local. Session files contain all loaded inputs. PDF export uses local Cairo when available."),
        conditionalPanel("output.ready",div(class="buttons",downloadButton("report","HTML report"),if(capabilities("cairo"))downloadButton("pdf","PDF report"),downloadButton("archive","Complete ZIP"),

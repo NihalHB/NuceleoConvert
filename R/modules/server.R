@@ -185,8 +185,7 @@ work_server <- function(input,output,session){
           if(key=="convert")panel("Conversion result",tags$pre(substr(z$converted$sequence[1],1,500)),
             hint("Preview of first result · ",nrow(z$converted)," records"),downloadButton("converted","Converted FASTA")),
           if(key=="codons")panel("Coding summary",tags$pre(paste(capture.output(print(z$coding_summary,row.names=FALSE)),collapse="\n"))),
-          if(key=="features") hint(nrow(z$features)," candidate features."),
-          view_ui(id))
+          if(key=="features") hint(nrow(z$features)," candidate features."))
       })
     }
   })
